@@ -1,20 +1,13 @@
 #version 300 es
 precision mediump float;
 
-uniform vec2 u_resolution;
-out vec4 fragColor;
+in vec3 v_worldPos;
+out vec4 outColor;
 
 void main() {
-    float x = gl_FragCoord.x / max(u_resolution.x, 1.0);
-
-    if (x < 1.0 / 3.0) {
-        // Rot
-        fragColor = vec4(1.0, 0.0, 0.0, 1.0);
-    } else if (x < 2.0 / 3.0) {
-        // Gruen
-        fragColor = vec4(0.0, 1.0, 0.0, 1.0);
-    } else {
-        // Blau
-        fragColor = vec4(0.0, 0.0, 1.0, 1.0);
-    }
+	vec3 normal = normalize(cross(dFdx(v_worldPos), dFdy(v_worldPos)));
+	vec3 sunDir = normalize(vec3(0.5, 1.0, 0.7));
+	float light = max(dot(normal, sunDir), 0.2);
+	vec3 baseColor = vec3(0.2, 0.7, 1.0);
+	outColor = vec4(baseColor * light, 1.0);
 }

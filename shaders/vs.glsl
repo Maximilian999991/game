@@ -1,11 +1,13 @@
 #version 300 es
 
-// Eingehende Attribute/Vektoren werden deklariert, aber absichtlich ignoriert
 in vec3 a_position;
-in vec3 a_normal;
-in vec2 a_texcoord;
+uniform mat4 u_matrix;
+uniform mat4 u_model;
+
+out vec3 v_worldPos;
 
 void main() {
-    // Ignoriert alle Eingabevektoren und gibt eine feste Clip-Space-Position aus
-    gl_Position = vec4(0.0, 0.0, 0.0, 1.0);
+	vec4 worldPos = u_model * vec4(a_position, 1.0);
+	v_worldPos = worldPos.xyz;
+	gl_Position = u_matrix * worldPos;
 }

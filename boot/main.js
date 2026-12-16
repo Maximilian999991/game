@@ -1,5 +1,5 @@
-import { createCanvas, getWebGL, fetchShaders } from "./canvas.js";
-const decoder = new TextDecoder("utf-8");
+import { createCanvas, getWebGL, fetchShaders, applyShaders } from "./canvas.js";
+import { init, clear, render, createObjekt } from "./draw.js";
 
 async function main() {
 	let wasmMemory = null;
@@ -12,8 +12,16 @@ async function main() {
 				console.log(decode);
 			},
 			performance: () => Math.floor(performance.now()),
+			clear: () => clear(),
+			render: () => render(),
 			wait_frame: new WebAssembly.Suspending(
-				() => new Promise((resolve) => requestAnimationFrame(() => resolve()))
+				(ms) => new Promise((resolve) => {
+					if (ms === undefined || ms === 0) {
+						requestAnimationFrame(() => resolve());
+					} else {
+						setTimeout(() => resolve(), ms);
+					}
+				})
 			)
 		},
 		wasi_snapshot_preview1: {
@@ -52,6 +60,10 @@ async function main() {
 		console.log(" ");
 		const canvas = createCanvas();
 		const webgl = getWebGL(canvas);
+
+		const pg = applyShaders(webgl, shaders);
+		init(webgl, pg);
+		createObjekt();
 
 		const wasmMain = WebAssembly.promising(instance.exports.main);
 		const exitCode = await wasmMain();

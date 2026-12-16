@@ -38,3 +38,37 @@ export async function fetchShaders() {
 
 	return { vs, fs };
 }
+
+export function applyShaders(webgl, { vs, fs }) {
+	function compileShader(type, source) {
+		const shader = webgl.createShader(type);
+		webgl.shaderSource(shader, source);
+		webgl.compileShader(shader);
+		if (!webgl.getShaderParameter(shader, webgl.COMPILE_STATUS)) {
+			const info = webgl.getShaderInfoLog(shader);
+			webgl.deleteShader(shader);
+			throw new Error("Shader Compile Error: " + info);
+		}
+		return shader;
+	}
+
+	const vertexShader = compileShader(webgl.VERTEX_SHADER, vs);
+	const fragmentShader = compileShader(webgl.FRAGMENT_SHADER, fs);
+
+	const program = webgl.createProgram();
+	webgl.attachShader(program, vertexShader);
+	webgl.attachShader(program, fragmentShader);
+	webgl.linkProgram(program);
+
+	webgl.deleteShader(vertexShader);
+	webgl.deleteShader(fragmentShader);
+
+	if (!webgl.getProgramParameter(program, webgl.LINK_STATUS)) {
+		const info = webgl.getProgramInfoLog(program);
+		webgl.deleteProgram(program);
+		throw new Error("Program Link Error: " + info);
+	}
+
+	webgl.useProgram(program);
+	return program;
+}
