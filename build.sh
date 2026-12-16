@@ -1,0 +1,1 @@
+emcc ./src/main.c -O3 -s STANDALONE_WASM -s EXPORTED_FUNCTIONS='["_main"]' -s ERROR_ON_UNDEFINED_SYMBOLS=0 -o ./out/main.wasm
